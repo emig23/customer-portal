@@ -1,4 +1,4 @@
-Full-Stack Grocery Shopping Web App
+Full-Stack Grocery Shopping App
 
 A simple full-stack grocery shopping portal using:
 
