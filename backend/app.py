@@ -6,6 +6,8 @@ app = Flask(__name__)
 CORS(app)
 
 
+
+
 @app.route("/products",methods=['GET'])
 def get_products():
     conn = sqlite3.connect("products.db")
