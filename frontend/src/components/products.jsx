@@ -12,13 +12,17 @@ function Products() {
   return (
     <div>
       <h2>Available Products</h2>
-      <ul>
-        {products.map((product) => (
-          <li key={product.id}>
-            <strong>{product.name}</strong>: Price: ${product.price.toFixed(2)} – {product.stock} left in stock
-          </li>
-        ))}
-      </ul>
+      {products.length === 0 ? (
+        <p>No products available.</p>
+      ) : (
+        <ul>
+          {products.map((product) => (
+            <li key={product.id}>
+              <strong>{product.name}</strong>: Price: ${product.price.toFixed(2)} – {product.stock} left in stock
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
