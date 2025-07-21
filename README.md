@@ -22,8 +22,7 @@ Make sure the following are installed:
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/AlbertG02/customer-portal3
-cd customer-portal3
+git clone https://github.com/emig23/customer-portal
 ```
 
 ---
