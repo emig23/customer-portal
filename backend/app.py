@@ -61,5 +61,90 @@ def login():
     else:
         return jsonify({"error": "Invalid username or password"}), 401
 
+@app.route("/add_address", methods=["POST"])
+def add_address():
+    data = request.get_json()
+    user_id = data.get("user_id")
+    address_line1 = data.get("address_line1")
+    address_line2 = data.get("address_line2", "")
+    city = data.get("city")
+    state = data.get("state")
+    zip_code = data.get("zip")
+    if not all([user_id, address_line1, city, state, zip_code]):
+        return jsonify({"error": "All address fields required"}), 400
+    conn = sqlite3.connect("products.db")
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO addresses (user_id, address_line1, address_line2, city, state, zip) VALUES (?, ?, ?, ?, ?, ?)",
+                   (user_id, address_line1, address_line2, city, state, zip_code))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Address added"}), 201
+
+@app.route("/get_addresses", methods=["POST"])
+def get_addresses():
+    data = request.get_json()
+    user_id = data.get("user_id")
+    if not user_id:
+        return jsonify({"error": "user_id required"}), 400
+    conn = sqlite3.connect("products.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT id, address_line1, address_line2, city, state, zip FROM addresses WHERE user_id = ?", (user_id,))
+    rows = cursor.fetchall()
+    conn.close()
+    addresses = [
+        {"id": row[0], "address_line1": row[1], "address_line2": row[2], "city": row[3], "state": row[4], "zip": row[5]}
+        for row in rows
+    ]
+    return jsonify(addresses)
+
+@app.route("/get_user_id", methods=["POST"])
+def get_user_id():
+    data = request.get_json()
+    username = data.get("username")
+    if not username:
+        return jsonify({"error": "username required"}), 400
+    conn = sqlite3.connect("products.db")
+    cursor = conn.cursor()
+    cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+    row = cursor.fetchone()
+    conn.close()
+    if row:
+        return jsonify({"user_id": row[0]})
+    else:
+        return jsonify({"error": "User not found"}), 404
+
+@app.route("/checkout", methods=["POST"])
+def checkout():
+    data = request.get_json()
+    user_id = data.get("user_id")
+    address_id = data.get("address_id")
+    cart = data.get("cart", [])
+    delivery_type = data.get("delivery_type")
+    discount_code = data.get("discount_code")
+    discount_amount = data.get("discount_amount", 0)
+    subtotal = data.get("subtotal")
+    tax = data.get("tax")
+    delivery_cost = data.get("delivery_cost")
+    total = data.get("total")
+    if not all([user_id, address_id, cart, delivery_type, subtotal, tax, delivery_cost, total]):
+        return jsonify({"error": "Missing order data"}), 400
+    conn = sqlite3.connect("products.db")
+    cursor = conn.cursor()
+    # Insert order
+    cursor.execute("""
+        INSERT INTO orders (user_id, address_id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (user_id, address_id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total))
+    order_id = cursor.lastrowid
+    # Insert order items and reduce stock
+    for item in cart:
+        cursor.execute("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
+                       (order_id, item["id"], item["quantity"], item["price"]))
+        # Reduce stock
+        cursor.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (item["quantity"], item["id"]))
+    conn.commit()
+    conn.close()
+    return jsonify({"message": "Order placed", "order_id": order_id}), 201
+
 if __name__ == "__main__":
     app.run(debug=True, port=8000, host="0.0.0.0")

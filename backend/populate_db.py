@@ -9,6 +9,72 @@ CREATE TABLE IF NOT EXISTS users (
     password TEXT NOT NULL
 )
 """)
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS addresses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    address_line1 TEXT NOT NULL,
+    address_line2 TEXT,
+    city TEXT NOT NULL,
+    state TEXT NOT NULL,
+    zip TEXT NOT NULL,
+    FOREIGN KEY(user_id) REFERENCES users(id)
+)
+""")
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    address_id INTEGER NOT NULL,
+    delivery_type TEXT NOT NULL,
+    discount_code TEXT,
+    discount_amount REAL,
+    subtotal REAL NOT NULL,
+    tax REAL NOT NULL,
+    delivery_cost REAL NOT NULL,
+    total REAL NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(address_id) REFERENCES addresses(id)
+)
+""")
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS order_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    product_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL,
+    price REAL NOT NULL,
+    FOREIGN KEY(order_id) REFERENCES orders(id),
+    FOREIGN KEY(product_id) REFERENCES products(id)
+)
+""")
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    price REAL NOT NULL,
+    stock INTEGER NOT NULL,
+    image_url TEXT
+)
+""")
+# Add image_url column if not exists
+try:
+    cursor.execute("ALTER TABLE products ADD COLUMN image_url TEXT")
+except sqlite3.OperationalError:
+    pass  # column already exists
+# Preload some products
+cursor.execute("DELETE FROM products")
+cursor.executemany(
+    "INSERT INTO products (name, price, stock, image_url) VALUES (?, ?, ?, ?)",
+    [
+        ("Apple", 0.99, 100, "/images/apple.jpg"),
+        ("Banana", 0.59, 120, "/images/banana.jpg"),
+        ("Orange", 1.29, 80, "https://via.placeholder.com/100?text=Orange"),
+        ("Milk", 2.99, 50, "https://via.placeholder.com/100?text=Milk"),
+        ("Bread", 1.99, 60, "/images/bread.jpg"),
+    ]
+)
 conn.commit()
 conn.close()
 
