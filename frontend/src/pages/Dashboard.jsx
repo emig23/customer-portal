@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import Products from '../components/products';
 import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
@@ -6,11 +6,14 @@ import { CartContext } from '../context/CartContext';
 function Dashboard() {
     const navigate = useNavigate();
     const { clearCartAndStorage } = useContext(CartContext);
+    const [searchTerm, setSearchTerm] = useState('');
+
     const handleLogout = () => {
         localStorage.removeItem('user');
         clearCartAndStorage();
         navigate('/');
     };
+    
    return (
         <div>
             <h1>DASHBOARD</h1>
