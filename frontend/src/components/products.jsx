@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 
-function Products() {
+function Products({ search = '' }) {
   const [products, setProducts] = useState([]);
   const { addToCart } = useContext(CartContext);
 
@@ -14,18 +14,21 @@ function Products() {
   const getImageSrc = (url) => {
     if (!url) return '';
     if (url.startsWith('http')) return url;
-    // Assume local image in public folder
     return process.env.PUBLIC_URL + url;
   };
+
+  const filteredProducts = products.filter((product) =>
+    product.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div>
       <h2>Available Products</h2>
-      {products.length === 0 ? (
+      {filteredProducts.length === 0 ? (
         <p>No products available.</p>
       ) : (
         <ul style={{ listStyle: 'none', padding: 0 }}>
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <li key={product.id} style={{ marginBottom: 20, display: 'flex', alignItems: 'center' }}>
               <img
                 src={getImageSrc(product.image_url)}
