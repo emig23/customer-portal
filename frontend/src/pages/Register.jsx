@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// styling
+import '../styling/Register.css';
+
 function Register() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -76,20 +79,23 @@ function Register() {
     };
 
     return (
-        <form onSubmit={handleRegister} style={{ maxWidth: 400, margin: '2rem auto', padding: 20, border: '1px solid #ccc', borderRadius: 8 }}>
-            <h2>Register</h2>
-            <input type="text" placeholder='Username' value={username} onChange={e => setUsername(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="password" placeholder='Password' value={password} onChange={e => setPassword(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="text" placeholder='Address Line 1' value={address1} onChange={e => setAddress1(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="text" placeholder='Address Line 2' value={address2} onChange={e => setAddress2(e.target.value)} style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="text" placeholder='City' value={city} onChange={e => setCity(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="text" placeholder='State' value={state} onChange={e => setState(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="text" placeholder='Zip' value={zip} onChange={e => setZip(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <button type="submit" style={{ width: '100%', marginBottom: 10 }}>Register</button>
-            {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
-            {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
-        </form>
-    );
+    <div className="register-container">
+      <h2 className="register-title">Register</h2>
+      <form className="register-form" onSubmit={handleRegister}>
+        <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} required className="register-input" />
+        <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="register-input" />
+        <input type="text" placeholder="Address Line 1" value={address1} onChange={e => setAddress1(e.target.value)} required className="register-input" />
+        <input type="text" placeholder="Address Line 2 (Optional)" value={address2} onChange={e => setAddress2(e.target.value)} className="register-input" />
+        <input type="text" placeholder="City" value={city} onChange={e => setCity(e.target.value)} required className="register-input" />
+        <input type="text" placeholder="State" value={state} onChange={e => setState(e.target.value)} required className="register-input" />
+        <input type="text" placeholder="Zip" value={zip} onChange={e => setZip(e.target.value)} required className="register-input" />
+        <button type="submit" className="register-button">Register</button>
+        {error && <div className="register-error">{error}</div>}
+        {success && <div className="register-success">{success}</div>}
+      </form>
+    </div>
+  );
+
 }
 
 export default Register;

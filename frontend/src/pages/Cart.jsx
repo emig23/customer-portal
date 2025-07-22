@@ -2,6 +2,9 @@ import React, { useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 
+// styling
+import '../styling/Cart.css';
+
 function Cart() {
   const { cart, removeFromCart, updateQuantity, clearCart } = useContext(CartContext);
   const navigate = useNavigate();
@@ -10,37 +13,56 @@ function Cart() {
     navigate('/checkout');
   };
 
+  const handleBackToShop = () => {
+    navigate('/dashboard');
+  }
+
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   return (
-    <div style={{ maxWidth: 600, margin: '2rem auto', padding: 20 }}>
-      <h2>Your Cart</h2>
+    <div className="cart-container">
+      <h2 className="cart-title">Your Cart</h2>
       {cart.length === 0 ? (
-        <p>Your cart is empty.</p>
+        <div className="cart-empty">
+          <p>Your cart is empty.</p>
+          <button className="cart-button" onClick={handleBackToShop}>Return to Shopping</button>
+        </div>
       ) : (
-        <>
-          <ul>
+        <div className="cart-content">
+          <ul className="cart-list">
             {cart.map((item) => (
-              <li key={item.id} style={{ marginBottom: 10 }}>
-                <strong>{item.name}</strong> - ${item.price.toFixed(2)} x
-                <input
-                  type="number"
-                  min={1}
-                  value={item.quantity}
-                  onChange={e => updateQuantity(item.id, parseInt(e.target.value) || 1)}
-                  style={{ width: 50, margin: '0 10px' }}
+              <li key={item.id} className="cart-item">
+                <img
+                  src={`/images/${item.name.toLowerCase()}.png`}
+                  alt={item.name}
+                  className="cart-item-image"
                 />
-                <button onClick={() => removeFromCart(item.id)}>Remove</button>
+                <div className="cart-item-details">
+                  <strong>{item.name}</strong> - ${item.price.toFixed(2)}
+                  <input
+                    type="number"
+                    min={1}
+                    value={item.quantity}
+                    onChange={e => updateQuantity(item.id, parseInt(e.target.value) || 1)}
+                    className="cart-quantity-input"
+                  />
+                  <button onClick={() => removeFromCart(item.id)} className="cart-remove-button">
+                    Remove
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
-          <h3>Total: ${total.toFixed(2)}</h3>
-          <button onClick={handleCheckout} style={{ marginRight: 10 }}>Checkout</button>
-          <button onClick={clearCart}>Clear Cart</button>
-        </>
+          <h3 className="cart-total">Total: ${total.toFixed(2)}</h3>
+          <div className="cart-actions">
+            <button onClick={handleCheckout} className="cart-button">Checkout</button>
+            <button onClick={clearCart} className="cart-button clear">Clear Cart</button>
+          </div>
+        </div>
       )}
     </div>
   );
+
 }
 
 export default Cart; 

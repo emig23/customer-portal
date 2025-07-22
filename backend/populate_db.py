@@ -115,6 +115,18 @@ def populate_products():
     conn.commit()
     conn.close()
 
+
+def create_users_table():
+    conn = sqlite3.connect('users.db')
+    c = conn.cursor()
+
+    c.execute('''
+    CREATE TABLE IF NOT EXISTS users (
+    id Integer NOT NULL PRIMARY KEY,
+    username VARCHAR NOT NULL,
+    password VARCHAR NOT NULL,
+    )''')
+
 if __name__ == "__main__":
     populate_products()
     print("Added new products (if they weren't already present).")
