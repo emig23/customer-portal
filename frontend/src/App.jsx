@@ -16,7 +16,7 @@ function Homepage() {
       <div style={{ margin: '2rem' }}>
         <a href="/login"><button style={{ margin: '1rem' }}>Login</button></a>
         <a href="/register"><button style={{ margin: '1rem' }}>Signup</button></a>
-        <a href="/guest-products"><button style={{ margin: '1rem' }}>Continue as Guest</button></a>
+        <a href="/dashboard"><button style={{ margin: '1rem' }}>Continue as Guest</button></a>
       </div>
     </div>
   );
