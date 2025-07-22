@@ -10,7 +10,7 @@ import Checkout from './pages/Checkout';
 import Addresses from './pages/Addresses';
 
 // styling
-import './Homepage.css';
+import './styling/Homepage.css';
 
 function Homepage() {
   return (

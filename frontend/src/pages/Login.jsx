@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// styling
+import '../styling/LoginPage.css';
+
 function Login() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
@@ -30,17 +33,34 @@ function Login() {
     };
 
     return (
-        <form onSubmit={handleLogin} style={{ maxWidth: 400, margin: '2rem auto', padding: 20, border: '1px solid #ccc', borderRadius: 8 }}>
-            <h2>Login</h2>
-            <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-            <button type="submit" style={{ width: '100%', marginBottom: 10 }}>Login</button>
-            {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
-            <p>
-                Don't have an account? <a href="/register">Register here</a>
-            </p>
-        </form>
-    );
+    <div className="login-container">
+      <h2 className="login-title">Login</h2>
+      <form className="login-form" onSubmit={handleLogin}>
+        <input
+          type="text"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          required
+          className="login-input"
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          className="login-input"
+        />
+        <button type="submit" className="login-button">Login</button>
+        {error && <div className="login-error">{error}</div>}
+        <p className="login-text">
+          Don't have an account? <a href="/register">Register here</a>
+        </p>
+      </form>
+    </div>
+  );
+
 }
 
 export default Login;
