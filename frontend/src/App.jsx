@@ -9,14 +9,20 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Addresses from './pages/Addresses';
 
+// styling
+import './Homepage.css';
+
 function Homepage() {
   return (
-    <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-      <h1>Welcome to the Customer Portal – Online Grocery Store</h1>
-      <div style={{ margin: '2rem' }}>
-        <a href="/login"><button style={{ margin: '1rem' }}>Login</button></a>
-        <a href="/register"><button style={{ margin: '1rem' }}>Signup</button></a>
-        <a href="/guest-products"><button style={{ margin: '1rem' }}>Continue as Guest</button></a>
+    <div className='homepage-container'>
+      <h1 className='homepage-title'>
+        Grocery Customer Portal
+      </h1>
+
+      <div className='button-box'>
+        <a href="/login"><button className='homepage-button'>Login</button></a>
+        <a href="/register"><button className='homepage-button'>Signup</button></a>
+        <a href="/guest-products"><button className='homepage-button'>Continue as Guest</button></a>
       </div>
     </div>
   );
