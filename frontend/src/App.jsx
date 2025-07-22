@@ -14,6 +14,7 @@ import './styling/Homepage.css';
 
 function Homepage() {
   return (
+
     <div className='homepage-container'>
       <h1 className='homepage-title'>
         Grocery Customer Portal
@@ -23,6 +24,7 @@ function Homepage() {
         <a href="/login"><button className='homepage-button'>Login</button></a>
         <a href="/register"><button className='homepage-button'>Signup</button></a>
         <a href="/guest-products"><button className='homepage-button'>Continue as Guest</button></a>
+
       </div>
     </div>
   );

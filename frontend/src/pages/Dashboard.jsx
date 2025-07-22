@@ -11,16 +11,33 @@ function Dashboard() {
         clearCartAndStorage();
         navigate('/');
     };
-    return (
+   return (
         <div>
             <h1>DASHBOARD</h1>
             <button onClick={handleLogout} style={{ position: 'absolute', top: 20, right: 20 }}>Logout</button>
             <button onClick={() => navigate('/cart')} style={{ position: 'absolute', top: 20, right: 100 }}>Cart</button>
             <button onClick={() => navigate('/addresses')} style={{ position: 'absolute', top: 20, right: 180 }}>Addresses</button>
-            <Products />
+
+            <div style={{ margin: '1rem 0' }}>
+                <input
+                    type="text"
+                    placeholder="Search products..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    style={{
+                        width: '100%',
+                        padding: '8px',
+                        borderRadius: 4,
+                        border: '1px solid #ccc'
+                    }}
+                />
+            </div>
+
+            <Products search={searchTerm} />
         </div>
     );
 }
 
 export default Dashboard;
+
 
