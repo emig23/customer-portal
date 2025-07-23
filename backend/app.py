@@ -98,6 +98,25 @@ def get_addresses():
     ]
     return jsonify(addresses)
 
+@app.route('/delete_address', methods=['POST'])
+def delete_address():
+    data = request.get_json()
+    address_id = data.get('address_id')
+
+    if not address_id:
+        return jsonify({'error': 'Address ID is required'}), 400
+
+    try:
+        conn = sqlite3.connect('products.db')
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM addresses WHERE id = ?", (address_id,))
+        conn.commit()
+        conn.close()
+        return jsonify({'message': 'Address deleted successfully'}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route("/get_user_id", methods=["POST"])
 def get_user_id():
     data = request.get_json()

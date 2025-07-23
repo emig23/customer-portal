@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
+import '../styling/Addresses.css';
+
 function Addresses() {
   const [addresses, setAddresses] = useState([]);
   const [address1, setAddress1] = useState('');
@@ -72,29 +74,91 @@ function Addresses() {
     setAddress1(''); setAddress2(''); setCity(''); setState(''); setZip('');
   };
 
+  const handleDeleteAddress = async (id) => {
+    if(addresses.length <= 1) {
+      setError("You must keep at least one address.");
+      return;
+    }
+
+    const res = await fetch('http://localhost:8000/delete_address', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address_id: id }),
+    });
+
+    if(!res.ok) {
+      setError("Failed to delete address.");
+      return;
+    }
+
+    setSuccess("Address deleted");
+  }
+
   return (
-    <div style={{ maxWidth: 500, margin: '2rem auto', padding: 20 }}>
-      <h2>Your Addresses</h2>
-      <ul>
-        {addresses.map(addr => (
-          <li key={addr.id}>
-            {addr.address_line1}, {addr.address_line2 && addr.address_line2 + ', '}{addr.city}, {addr.state} {addr.zip}
-          </li>
+    <div className="address-page-container">
+      <h2 className="address-header">Shipping Addresses</h2>
+
+      <div className="address-list">
+        {addresses.map((addr) => (
+          <div key={addr.id} className="address-card">
+            <p>
+              {addr.address_line1}, {addr.address_line2 && `${addr.address_line2}, `}
+              {addr.city}, {addr.state} {addr.zip}
+            </p>
+            <button
+              className="delete-btn"
+              onClick={() => handleDeleteAddress(addr.id)}
+              disabled={addresses.length <= 1}
+            >
+              Delete
+            </button>
+          </div>
         ))}
-      </ul>
-      <h3>Add New Address</h3>
-      <form onSubmit={handleAddAddress}>
-        <input type="text" placeholder='Address Line 1' value={address1} onChange={e => setAddress1(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-        <input type="text" placeholder='Address Line 2' value={address2} onChange={e => setAddress2(e.target.value)} style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-        <input type="text" placeholder='City' value={city} onChange={e => setCity(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-        <input type="text" placeholder='State' value={state} onChange={e => setState(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-        <input type="text" placeholder='Zip' value={zip} onChange={e => setZip(e.target.value)} required style={{ display: 'block', width: '100%', marginBottom: 10 }} />
-        <button type="submit" style={{ width: '100%', marginBottom: 10 }}>Add Address</button>
-        {error && <div style={{ color: 'red', marginBottom: 10 }}>{error}</div>}
-        {success && <div style={{ color: 'green', marginBottom: 10 }}>{success}</div>}
+      </div>
+
+      <h3 className="address-subheader">Add New Address</h3>
+      <form className="address-form" onSubmit={handleAddAddress}>
+        <input
+          type="text"
+          placeholder="Address Line 1"
+          value={address1}
+          onChange={(e) => setAddress1(e.target.value)}
+          required
+        />
+        <input
+          type="text"
+          placeholder="Address Line 2"
+          value={address2}
+          onChange={(e) => setAddress2(e.target.value)}
+        />
+        <input
+          type="text"
+          placeholder="City"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          required
+        />
+        <input
+          type="text"
+          placeholder="State"
+          value={state}
+          onChange={(e) => setState(e.target.value)}
+          required
+        />
+        <input
+          type="text"
+          placeholder="Zip"
+          value={zip}
+          onChange={(e) => setZip(e.target.value)}
+          required
+        />
+        <button type="submit">Add Address</button>
+        {error && <div className="error-msg">{error}</div>}
+        {success && <div className="success-msg">{success}</div>}
       </form>
     </div>
   );
+
 }
 
 export default Addresses; 
