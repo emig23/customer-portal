@@ -13,15 +13,16 @@ CORS(app)
 def get_products():
     conn = sqlite3.connect("products.db")
     cursor = conn.cursor()
-    cursor.execute("SELECT id, name, price, stock FROM products")
+    cursor.execute("SELECT id, name, price, stock, image_url FROM products")
     rows = cursor.fetchall()
     conn.close()
 
     products = [
-        {"id": row[0], "name": row[1], "price": row[2], "stock": row[3]}
+        {"id": row[0], "name": row[1], "price": row[2], "stock": row[3], "image_url": row[4]}
         for row in rows
     ]
     return jsonify(products)
+
 
 @app.route("/signup", methods=["POST"])
 def signup():
