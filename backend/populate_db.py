@@ -71,7 +71,7 @@ cursor.execute("DELETE FROM products")
 cursor.executemany(
     "INSERT INTO products (name, price, stock, image_url) VALUES (?, ?, ?, ?)",
     [
-        ("Apple", 0.99, 100, "apple.jpg"),
+        ("Apple", 0.99, 100, "/images/apple.jpg"),
         ("Banana", 0.59, 120, "/images/banana.jpg"),
         ("Orange", 1.29, 80, "https://via.placeholder.com/100?text=Orange"),
         ("Milk", 2.99, 50, "https://via.placeholder.com/100?text=Milk"),
