@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
+import '../styling/Checkout.css';
 
 const TAX_RATE = 0.0825;
 const DELIVERY_OPTIONS = [
@@ -130,62 +131,98 @@ function Checkout() {
       </div>
     );
   }
-
   return (
-    <div style={{ maxWidth: 600, margin: '2rem auto', padding: 20 }}>
-      <h2>Checkout</h2>
-      {cart.length === 0 ? (
-        <p>Your cart is empty.</p>
-      ) : (
-        <>
-          <ul>
-            {cart.map((item) => (
-              <li key={item.id}>
-                {item.name} x {item.quantity} = ${(item.price * item.quantity).toFixed(2)}
-              </li>
-            ))}
-          </ul>
-          {user && addresses.length > 0 && (
-            <div style={{ margin: '1rem 0' }}>
-              <label>Delivery Address: </label>
-              <select value={selectedAddress} onChange={e => setSelectedAddress(e.target.value)}>
-                {addresses.map(addr => (
-                  <option key={addr.id} value={addr.id}>
-                    {addr.address_line1}, {addr.address_line2 && addr.address_line2 + ', '}{addr.city}, {addr.state} {addr.zip}
-                  </option>
-                ))}
-              </select>
-              {addressError && <span style={{ color: 'red', marginLeft: 8 }}>{addressError}</span>}
-            </div>
-          )}
-          <div style={{ margin: '1rem 0' }}>
-            <label>Discount code: </label>
-            <input value={discountCode} onChange={e => setDiscountCode(e.target.value)} style={{ marginRight: 8 }} />
-            <button type="button" onClick={handleApplyDiscount}>Apply</button>
-            {discountError && <span style={{ color: 'red', marginLeft: 8 }}>{discountError}</span>}
-            {discount > 0 && <span style={{ color: 'green', marginLeft: 8 }}>-${discount.toFixed(2)} applied</span>}
-          </div>
-          <div style={{ margin: '1rem 0' }}>
-            <label>Delivery: </label>
-            <select value={delivery} onChange={e => setDelivery(e.target.value)}>
-              {DELIVERY_OPTIONS.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
+  <div className="checkout-container">
+    <h2>Checkout</h2>
+
+    {cart.length === 0 ? (
+      <p>Your cart is empty.</p>
+    ) : (
+      <>
+        <ul className="checkout-list">
+          {cart.map(item => (
+            <li key={item.id}>
+              {item.name} x {item.quantity} = ${(item.price * item.quantity).toFixed(2)}
+            </li>
+          ))}
+        </ul>
+
+        {user && addresses.length > 0 && (
+          <div className="checkout-section">
+            <label>Delivery Address:</label>
+            <select
+              value={selectedAddress}
+              onChange={e => setSelectedAddress(e.target.value)}
+            >
+              {addresses.map(addr => (
+                <option key={addr.id} value={addr.id}>
+                  {addr.address_line1}, {addr.address_line2 && addr.address_line2 + ', '}
+                  {addr.city}, {addr.state} {addr.zip}
+                </option>
               ))}
             </select>
+            {addressError && (
+              <span className="feedback-msg error">{addressError}</span>
+            )}
           </div>
+        )}
+
+        <div className="checkout-section discount-row">
+          <input
+            type="text"
+            placeholder="Enter discount code"
+            value={discountCode}
+            onChange={e => setDiscountCode(e.target.value)}
+          />
+          <button type="button" onClick={handleApplyDiscount}>Apply</button>
+          {discountError && (
+            <span className="feedback-msg error">{discountError}</span>
+          )}
+          {discount > 0 && (
+            <span className="feedback-msg success">
+              -${discount.toFixed(2)} applied
+            </span>
+          )}
+        </div>
+
+        <div className="checkout-section">
+          <label>Delivery:</label>
+          <select
+            value={delivery}
+            onChange={e => setDelivery(e.target.value)}
+          >
+            {DELIVERY_OPTIONS.map(opt => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="order-summary">
           <h3>Order Summary</h3>
           <ul>
             <li>Subtotal: ${subtotal.toFixed(2)}</li>
             <li>Tax (8.25%): ${tax.toFixed(2)}</li>
             <li>Delivery: ${deliveryCost.toFixed(2)}</li>
             {discount > 0 && <li>Discount: -${discount.toFixed(2)}</li>}
-            <li><strong>Total: ${total > 0 ? total.toFixed(2) : '0.00'}</strong></li>
+            <li><strong>Total: ${total.toFixed(2)}</strong></li>
           </ul>
-          <button onClick={handlePlaceOrder} disabled={total <= 0 || addresses.length === 0 || !selectedAddress}>Place Order</button>
-        </>
-      )}
-    </div>
-  );
+        </div>
+
+        <button
+          className="place-order-btn"
+          onClick={handlePlaceOrder}
+          disabled={total <= 0 || addresses.length === 0 || !selectedAddress}
+        >
+          Place Order
+        </button>
+      </>
+    )}
+  </div>
+);
+
+  
 }
 
 export default Checkout; 
