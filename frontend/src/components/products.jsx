@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 
-//styling
 import '../styling/Products.css';
 
 function Products({ search = '' }) {
@@ -15,8 +14,16 @@ function Products({ search = '' }) {
   }, []);
 
   const getImageSrc = (url) => {
-    if (!url || url.trim() === '') return '';
-    if (url.startsWith('http')) return url;
+    if (!url || !url.trim()) {
+      return 'https://via.placeholder.com/140?text=No+Image';
+    }
+    if (url.startsWith('http')) {
+      return url;
+    }
+    if (url.includes('/images/')) {
+      const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
+      return `http://localhost:8000/${cleanUrl}`;
+    }
     return `http://localhost:8000/images/${url}`;
   };
 
@@ -32,8 +39,6 @@ function Products({ search = '' }) {
        ) : (
          <ul className="product-grid">
            {filteredProducts.map((product) => (
-            
-            
              <li key={product.id} className="product-card">
                <img
                  src={getImageSrc(product.image_url)}
