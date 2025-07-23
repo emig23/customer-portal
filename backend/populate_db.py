@@ -2,6 +2,7 @@ import sqlite3
 
 conn = sqlite3.connect("products.db")
 cursor = conn.cursor()
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -58,17 +59,19 @@ CREATE TABLE IF NOT EXISTS products (
     image_url TEXT
 )
 """)
+
 # Add image_url column if not exists
 try:
     cursor.execute("ALTER TABLE products ADD COLUMN image_url TEXT")
 except sqlite3.OperationalError:
     pass  # column already exists
+
 # Preload some products
 cursor.execute("DELETE FROM products")
 cursor.executemany(
     "INSERT INTO products (name, price, stock, image_url) VALUES (?, ?, ?, ?)",
     [
-        ("Apple", 0.99, 100, "/images/apple.jpg"),
+        ("Apple", 0.99, 100, "apple.jpg"),
         ("Banana", 0.59, 120, "/images/banana.jpg"),
         ("Orange", 1.29, 80, "https://via.placeholder.com/100?text=Orange"),
         ("Milk", 2.99, 50, "https://via.placeholder.com/100?text=Milk"),
