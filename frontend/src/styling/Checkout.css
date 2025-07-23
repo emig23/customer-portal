@@ -1,0 +1,113 @@
+.checkout-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.checkout-container h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 2rem;
+  color: #333;
+}
+
+.checkout-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 1.5rem;
+}
+
+.checkout-list li {
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.checkout-section {
+  margin: 1.5rem 0;
+}
+
+.checkout-section label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.checkout-section input,
+.checkout-section select {
+  width: 100%;
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.discount-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.feedback-msg {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.feedback-msg.error {
+  color: #dc3545;
+}
+
+.feedback-msg.success {
+  color: #28a745;
+}
+
+.order-summary {
+  margin-top: 2rem;
+}
+
+.order-summary h3 {
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.order-summary li {
+  margin-bottom: 0.5rem;
+}
+
+.place-order-btn {
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+.place-order-btn:disabled {
+  background-color: #aaa;
+  cursor: not-allowed;
+}
+
+.place-order-btn:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.order-success {
+  text-align: center;
+}
+
+.order-success button {
+  margin: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #28a745;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}

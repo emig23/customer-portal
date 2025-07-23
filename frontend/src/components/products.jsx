@@ -6,6 +6,7 @@ import '../styling/Products.css';
 function Products({ search = '' }) {
   const [products, setProducts] = useState([]);
   const { addToCart } = useContext(CartContext);
+  const [addedMessage, setAddedMessage] = useState('');
 
   useEffect(() => {
     fetch('http://localhost:8000/products')
