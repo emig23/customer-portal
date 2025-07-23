@@ -2,7 +2,6 @@ import React, { useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
 
-// styling
 import '../styling/Cart.css';
 
 function Cart() {
@@ -19,6 +18,20 @@ function Cart() {
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  const getImageSrc = (url) => {
+    if (!url || !url.trim()) {
+      return 'https://via.placeholder.com/140?text=No+Image';
+    }
+    if (url.startsWith('http')) {
+      return url;
+    }
+    if (url.includes('/images/')) {
+      const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
+      return `http://localhost:8000/${cleanUrl}`;
+    }
+    return `http://localhost:8000/images/${url}`;
+  };
+
   return (
     <div className="cart-container">
       <h2 className="cart-title">Your Cart</h2>
@@ -33,7 +46,7 @@ function Cart() {
             {cart.map((item) => (
               <li key={item.id} className="cart-item">
                 <img
-                  src={`/images/${item.name.toLowerCase()}.png`}
+                  src={getImageSrc(item.image_url)}
                   alt={item.name}
                   className="cart-item-image"
                 />
@@ -65,4 +78,4 @@ function Cart() {
 
 }
 
-export default Cart; 
+export default Cart;
