@@ -59,6 +59,7 @@ function Products({ search = '' }) {
        )}
      </div>
    );
+
 }
 
 export default Products;
