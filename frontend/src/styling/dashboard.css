@@ -25,3 +25,39 @@
   border-color: #66c77a;
   box-shadow: 0 0 0 3px rgba(102, 199, 122, 0.25);
 }
+
+.nav-container {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.nav-button {
+  padding: 8px 16px;
+  background-color: #fff;
+  color: #333;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.nav-button:hover {
+  background-color: #f8f9fa;
+  border-color: #bbb;
+}
+
+.nav-button.logout {
+  background-color: #dc3545;
+  color: white;
+  border-color: #dc3545;
+}
+
+.nav-button.logout:hover {
+  background-color: #c82333;
+  border-color: #bd2130;
+}
