@@ -16,7 +16,7 @@ function Dashboard() {
     
    return (
         <div>
-            <h1>DASHBOARD</h1>
+            <h1 style={{textAlign: 'center' }}>DASHBOARD</h1>
             <button onClick={handleLogout} style={{ position: 'absolute', top: 20, right: 20 }}>Logout</button>
             <button onClick={() => navigate('/cart')} style={{ position: 'absolute', top: 20, right: 100 }}>Cart</button>
             <button onClick={() => navigate('/addresses')} style={{ position: 'absolute', top: 20, right: 180 }}>Addresses</button>
