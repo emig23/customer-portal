@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -145,6 +145,10 @@ def checkout():
     conn.commit()
     conn.close()
     return jsonify({"message": "Order placed", "order_id": order_id}), 201
+
+@app.route('/images/<path:filename>')
+def serve_image(filename):
+    return send_from_directory('images', filename)
 
 if __name__ == "__main__":
     app.run(debug=True, port=8000, host="0.0.0.0")

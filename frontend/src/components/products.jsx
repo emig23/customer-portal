@@ -1,6 +1,9 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 
+//styling
+import '../styling/Products.css';
+
 function Products({ search = '' }) {
   const [products, setProducts] = useState([]);
   const { addToCart } = useContext(CartContext);
@@ -12,44 +15,50 @@ function Products({ search = '' }) {
   }, []);
 
   const getImageSrc = (url) => {
-    if (!url) return '';
+    if (!url || url.trim() === '') return '';
     if (url.startsWith('http')) return url;
-    return process.env.PUBLIC_URL + url;
+    return `http://localhost:8000/images/${url}`;
   };
 
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  return (
-    <div>
-      <h2>Available Products</h2>
-      {filteredProducts.length === 0 ? (
-        <p>No products available.</p>
-      ) : (
-        <ul style={{ listStyle: 'none', padding: 0 }}>
-          {filteredProducts.map((product) => (
-            <li key={product.id} style={{ marginBottom: 20, display: 'flex', alignItems: 'center' }}>
-              <img
-                src={getImageSrc(product.image_url)}
-                alt={product.name}
-                style={{ width: 80, height: 80, objectFit: 'cover', marginRight: 16, borderRadius: 8, border: '1px solid #ccc' }}
-                onError={e => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/80?text=No+Image'; }}
-              />
-              <div style={{ flex: 1 }}>
-                <strong>{product.name}</strong>
-                <div>Price: ${product.price.toFixed(2)}</div>
-                <div>{product.stock} left in stock</div>
-              </div>
-              <button style={{ marginLeft: 10 }} onClick={() => addToCart(product)}>
-                Add to Cart
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+   return (
+     <div>
+       <h2>Available Products</h2>
+       {filteredProducts.length === 0 ? (
+         <p>No products available.</p>
+       ) : (
+         <ul className="product-grid">
+           {filteredProducts.map((product) => (
+            
+            
+             <li key={product.id} className="product-card">
+               <img
+                 src={getImageSrc(product.image_url)}
+                 alt={product.name}
+                 className="product-image"
+                 onError={(e) => {
+                   if(e.target.src.includes('placeholder')) return;
+                   e.target.onerror = null;
+                   e.target.src = 'https://via.placeholder.com/140?text=No+Image';
+                 }}
+               /> 
+
+               <div className="product-details">
+                 <h3>{product.name}</h3>
+                 <div className="product-meta">
+                   <span className="product-price">${product.price.toFixed(2)}</span>
+                   <button className="circle-add-btn" onClick={() => addToCart(product)}>+</button>
+                 </div>
+               </div>
+             </li>
+           ))}
+         </ul>
+       )}
+     </div>
+   );
 }
 
 export default Products;
