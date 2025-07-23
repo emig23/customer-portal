@@ -3,8 +3,7 @@ import Products from '../components/products';
 import { useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
 
-
-import '../styling/dashboard.css';
+import '../styling/Dashboard.css';
 
 function Dashboard() {
     const navigate = useNavigate();
@@ -19,14 +18,14 @@ function Dashboard() {
     
    return (
         <div>
-            {/* Use the new CSS class for the header */}
             <h1 className="dashboard-header">DASHBOARD</h1>
             
-            <button onClick={handleLogout} style={{ position: 'absolute', top: 20, right: 20 }}>Logout</button>
-            <button onClick={() => navigate('/cart')} style={{ position: 'absolute', top: 20, right: 100 }}>Cart</button>
-            <button onClick={() => navigate('/addresses')} style={{ position: 'absolute', top: 20, right: 180 }}>Addresses</button>
+            <div className="nav-container">
+                <button onClick={() => navigate('/addresses')} className="nav-button">Addresses</button>
+                <button onClick={() => navigate('/cart')} className="nav-button">Cart</button>
+                <button onClick={handleLogout} className="nav-button logout">Logout</button>
+            </div>
 
-            {/* Use the new container and input classes */}
             <div className="search-container">
                 <input
                     type="text"
