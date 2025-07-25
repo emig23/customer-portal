@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { CartContext } from '../context/CartContext';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import '../styling/Products.css';
 
@@ -56,13 +58,14 @@ function Products({ search = '' }) {
                  <h3>{product.name}</h3>
                  <div className="product-meta">
                    <span className="product-price">${product.price.toFixed(2)}</span>
-                   <button className="circle-add-btn" onClick={() => addToCart(product)}>+</button>
+                   <button className="circle-add-btn" onClick={() => { addToCart(product); toast.success('Added to cart!'); }}>+</button>
                  </div>
                </div>
              </li>
            ))}
          </ul>
        )}
+       <ToastContainer autoClose={1500} />
      </div>
    );
 
