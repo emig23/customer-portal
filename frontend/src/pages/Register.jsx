@@ -78,17 +78,27 @@ function Register() {
         }
     };
 
+    const capitalizeWords = (str) =>
+    str
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+
     return (
     <div className="register-container">
+
+    <button className='back-btn-register' onClick={() => window.location.href = '/'}>
+        ← Back to Home Page
+    </button>
+
       <h2 className="register-title">Register</h2>
       <form className="register-form" onSubmit={handleRegister}>
         <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} required className="register-input" />
         <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="register-input" />
-        <input type="text" placeholder="Address Line 1" value={address1} onChange={e => setAddress1(e.target.value)} required className="register-input" />
-        <input type="text" placeholder="Address Line 2 (Optional)" value={address2} onChange={e => setAddress2(e.target.value)} className="register-input" />
-        <input type="text" placeholder="City" value={city} onChange={e => setCity(e.target.value)} required className="register-input" />
-        <input type="text" placeholder="State" value={state} onChange={e => setState(e.target.value)} required className="register-input" />
-        <input type="text" placeholder="Zip" value={zip} onChange={e => setZip(e.target.value)} required className="register-input" />
+        <input type="text" placeholder="Address Line" value={address1} onChange={e => setAddress1(capitalizeWords(e.target.value))} required className="register-input" />
+        <input type="text" placeholder="City" value={city} onChange={e => setCity(capitalizeWords(e.target.value))} required className="register-input" />
+        <input type="text" placeholder="State" value={state} onChange={e => setState(capitalizeWords(e.target.value))} required className="register-input" />
+        <input type="text" placeholder="Zip Code" value={zip} onChange={e => setZip(e.target.value)} required className="register-input" />
         <button type="submit" className="register-button">Register</button>
         {error && <div className="register-error">{error}</div>}
         {success && <div className="register-success">{success}</div>}

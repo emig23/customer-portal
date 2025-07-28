@@ -34,6 +34,11 @@ function Login() {
 
     return (
     <div className="login-container">
+
+      <button className='back-btn-login' onClick={() => window.location.href = '/'}>
+        ← Back to Home Page
+      </button>
+
       <h2 className="login-title">Login</h2>
       <form className="login-form" onSubmit={handleLogin}>
         <input

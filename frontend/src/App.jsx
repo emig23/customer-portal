@@ -22,7 +22,7 @@ function Homepage() {
 
       <div className='button-box'>
         <a href="/login"><button className='homepage-button'>Login</button></a>
-        <a href="/register"><button className='homepage-button'>Signup</button></a>
+        <a href="/register"><button className='homepage-button'>Register</button></a>
         <a href="/dashboard"><button className='homepage-button'>Continue as Guest</button></a>
 
       </div>
