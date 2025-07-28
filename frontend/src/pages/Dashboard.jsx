@@ -19,6 +19,10 @@ function Dashboard() {
     
    return (
         <div>
+            <div className='dashboard-box'>
+                <h1 className='product-header'>Customer Portal</h1>
+            </div>
+
             <h1 className="dashboard-header">DASHBOARD</h1>
             
             <div className="nav-container">
