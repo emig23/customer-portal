@@ -7,7 +7,7 @@ body {
 
 .cart-container {
   max-width: 600px;
-  margin: 2rem auto;
+  margin: 5rem auto;
   padding: 2rem;
   background-color: white;
   border: 2px solid #66c77a;
@@ -106,4 +106,22 @@ body {
 
 .cart-button.clear:hover {
   background-color: #d32f2f;
+}
+
+.back-btn-cart {
+  padding: 0.5rem 1rem;
+  background-color: #66c77a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+}
+
+.back-btn-cart:hover {
+  background-color: #5fe67a;
 }

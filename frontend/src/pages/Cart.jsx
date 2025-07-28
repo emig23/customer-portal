@@ -34,6 +34,11 @@ function Cart() {
 
   return (
     <div className="cart-container">
+
+      <button className='back-btn-cart' onClick={() => window.location.href = '/dashboard'}>
+        ← Back to Dashboard
+      </button>
+
       <h2 className="cart-title">Your Cart</h2>
       {cart.length === 0 ? (
         <div className="cart-empty">

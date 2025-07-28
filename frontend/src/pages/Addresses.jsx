@@ -96,7 +96,12 @@ function Addresses() {
 
   return (
     <div className="address-page-container">
+
       <h2 className="address-header">Shipping Addresses</h2>
+
+      <button className='back-btn-addresses' onClick={() => window.location.href = '/dashboard'}>
+        ← Back to Dashboard
+      </button>
 
       <div className="address-list">
         {addresses.map((addr) => (
@@ -116,8 +121,10 @@ function Addresses() {
         ))}
       </div>
 
-      <h3 className="address-subheader">Add New Address</h3>
       <form className="address-form" onSubmit={handleAddAddress}>
+
+        <h3 className="address-subheader">Add New Address</h3>
+
         <input
           type="text"
           placeholder="Address Line 1"
