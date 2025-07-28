@@ -5,6 +5,32 @@
   align-items: center;
 }
 
+.address-header {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.back-btn-addresses {
+  padding: 0.5rem 1rem;
+  background-color: #66c77a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+}
+
+.back-btn-addresses:hover {
+  background-color: #5fe67a;
+}
+
+
 .address-card {
   background: #fff;
   border: 1px solid #ddd;
@@ -49,7 +75,7 @@
 
 .address-subheader {
   font-size: 1.5rem;
-  margin: 2rem 0 1rem;
+  margin: 0rem 0 1rem;
   color: #444;
 }
 
@@ -63,6 +89,7 @@
   box-shadow: 0 4px 8px rgba(0,0,0,0.04);
   max-width: 500px;
   margin: 0 auto;
+  margin-top: 40px;
 }
 
 .address-form input {
@@ -74,7 +101,7 @@
 
 .address-form button {
   padding: 0.75rem;
-  background-color: #007bff;
+  background-color: #66c77a;
   color: white;
   border: none;
   border-radius: 6px;
@@ -84,7 +111,7 @@
 }
 
 .address-form button:hover {
-  background-color: #0056b3;
+  background-color: #5fe67a;
 }
 
 .error-msg {
