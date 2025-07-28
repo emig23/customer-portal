@@ -9,6 +9,7 @@ function Dashboard() {
     const navigate = useNavigate();
     const { clearCartAndStorage } = useContext(CartContext);
     const [searchTerm, setSearchTerm] = useState('');
+    const [sortOption, setSortOption] = useState('');
 
     const handleLogout = () => {
         localStorage.removeItem('user');
@@ -26,6 +27,22 @@ function Dashboard() {
                 <button onClick={handleLogout} className="nav-button logout">Logout</button>
             </div>
 
+            <div className='sort-container'>
+                <label htmlFor='sort' className='sort-label'>Sort by:</label>
+                <select
+                    id="sort"
+                    className="sort-select"
+                    value={sortOption}
+                    onChange={(e) => setSortOption(e.target.value)}
+                >
+                    <option value="">None</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A to Z</option>
+                    <option value="name-desc">Name: Z to A</option>
+                </select>
+            </div>
+
             <div className="search-container">
                 <input
                     type="text"
@@ -36,7 +53,7 @@ function Dashboard() {
                 />
             </div>
 
-            <Products search={searchTerm} />
+            <Products search={searchTerm} sort={sortOption}/>
         </div>
     );
 }

@@ -5,7 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 
 import '../styling/Products.css';
 
-function Products({ search = '' }) {
+function Products({ search = '', sort=''}) {
   const [products, setProducts] = useState([]);
   const { addToCart } = useContext(CartContext);
   const [addedMessage, setAddedMessage] = useState('');
@@ -34,14 +34,36 @@ function Products({ search = '' }) {
     product.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  let sortedProducts = [...filteredProducts];
+
+  switch (sort) {
+    case 'price-asc':
+      sortedProducts.sort((a, b) => a.price - b.price);
+      break;
+    case 'price-desc':
+      sortedProducts.sort((a, b) => b.price - a.price);
+      break;
+    case 'name-asc':
+      sortedProducts.sort((a, b) => a.name.localeCompare(b.name));
+      break;
+    case 'name-desc':
+      sortedProducts.sort((a, b) => b.name.localeCompare(a.name));
+      break;
+    case 'available':
+      sortedProducts = sortedProducts.filter((product) => product.available === true);
+      break;
+    default:
+      break;
+  }
+
    return (
      <div>
        <h2>Available Products</h2>
-       {filteredProducts.length === 0 ? (
+       {sortedProducts.length === 0 ? (
          <p>No products available.</p>
        ) : (
          <ul className="product-grid">
-           {filteredProducts.map((product) => (
+           {sortedProducts.map((product) => (
              <li key={product.id} className="product-card">
                <img
                  src={getImageSrc(product.image_url)}
