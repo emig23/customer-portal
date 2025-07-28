@@ -123,16 +123,24 @@ function Checkout() {
 
   if (orderPlaced) {
     return (
-      <div style={{ maxWidth: 600, margin: '2rem auto', padding: 20 }}>
-        <h2>Order placed!</h2>
-        <p>Thank you for your purchase.</p>
-        <button onClick={handleKeepShopping} style={{ marginRight: 10 }}>Keep Shopping</button>
-        <button onClick={handleLogout}>Logout</button>
+      <div className='order-confirmation'>
+        <h2 className='confirmation-title'>Order placed!</h2>
+        <p className='confirmation-message'>Thank you for your purchase.</p>
+
+        <div className='confirmation-buttons'>
+          <button onClick={handleKeepShopping}>Return to Dashboard</button>
+        </div>
+
       </div>
     );
   }
   return (
   <div className="checkout-container">
+
+    <button className='back-btn-checkout' onClick={() => window.location.href = '/cart'}>
+      ← Back to Cart
+    </button>
+
     <h2>Checkout</h2>
 
     {cart.length === 0 ? (

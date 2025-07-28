@@ -1,6 +1,6 @@
 .checkout-container {
   max-width: 600px;
-  margin: 2rem auto;
+  margin: 5rem auto;
   padding: 2rem;
   background: #fff;
   border-radius: 10px;
@@ -79,7 +79,7 @@
 .place-order-btn {
   width: 100%;
   padding: 0.75rem;
-  background-color: #007bff;
+  background-color: #66c77a;
   color: white;
   border: none;
   border-radius: 6px;
@@ -95,7 +95,7 @@
 }
 
 .place-order-btn:hover:not(:disabled) {
-  background-color: #0056b3;
+  background-color: #5fe67a;
 }
 
 .order-success {
@@ -111,3 +111,70 @@
   border-radius: 6px;
   cursor: pointer;
 }
+
+.back-btn-checkout {
+  padding: 0.5rem 1rem;
+  background-color: #66c77a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+}
+
+.back-btn-checkout:hover {
+  background-color: #5fe67a;
+}
+
+.order-confirmation {
+  max-width: 600px;
+  margin: 4rem auto;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+  text-align: center;
+}
+
+.confirmation-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #28a745;
+}
+
+.confirmation-message {
+  font-size: 1.1rem;
+  color: #444;
+  margin-bottom: 1.5rem;
+}
+
+.confirmation-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.confirmation-buttons button {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.confirmation-buttons button:first-child {
+  background-color: #66c77a;
+  color: white;
+}
+
+.confirmation-buttons button:first-child:hover {
+  background-color: #5fe67a;
+}
+
+
