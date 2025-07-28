@@ -94,6 +94,12 @@ function Addresses() {
     setSuccess("Address deleted");
   }
 
+  const capitalizeWords = (str) =>
+    str
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+
   return (
     <div className="address-page-container">
 
@@ -127,34 +133,29 @@ function Addresses() {
 
         <input
           type="text"
-          placeholder="Address Line 1"
+          placeholder="Address"
           value={address1}
-          onChange={(e) => setAddress1(e.target.value)}
+          onChange={(e) => setAddress1(capitalizeWords(e.target.value))}
           required
         />
-        <input
-          type="text"
-          placeholder="Address Line 2"
-          value={address2}
-          onChange={(e) => setAddress2(e.target.value)}
-        />
+
         <input
           type="text"
           placeholder="City"
           value={city}
-          onChange={(e) => setCity(e.target.value)}
+          onChange={(e) => setCity(capitalizeWords(e.target.value))}
           required
         />
         <input
           type="text"
           placeholder="State"
           value={state}
-          onChange={(e) => setState(e.target.value)}
+          onChange={(e) => setState(capitalizeWords(e.target.value))}
           required
         />
         <input
           type="text"
-          placeholder="Zip"
+          placeholder="Zip Code"
           value={zip}
           onChange={(e) => setZip(e.target.value)}
           required
