@@ -15,7 +15,7 @@ body {
 
 .register-title {
   margin-bottom: 1rem;
-  color: #66c77a;
+  color: #333;
   font-size: 2rem;
 }
 
@@ -70,4 +70,22 @@ body {
 .register-success {
   color: green;
   margin-top: 1rem;
+}
+
+.back-btn-register {
+  padding: 0.5rem 1rem;
+  background-color: #66c77a;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+}
+
+.back-btn-register:hover {
+  background-color: #5fe67a;
 }
