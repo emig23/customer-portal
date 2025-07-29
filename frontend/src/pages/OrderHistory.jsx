@@ -78,7 +78,21 @@ function OrderHistory() {
 
     if (loading) return <p>Loading orders...</p>;
     if (error) return <p>{error}</p>;
-    if (!Array.isArray(orders) || orders.length === 0) return <p>No orders found.</p>
+    if (!Array.isArray(orders) || orders.length === 0) {
+        return(
+            <div className="orders-container">
+                <h2 className="cart-title">Your Orders</h2>
+                <div className="cart-empty">
+                    <p>You haven't placed any orders yet.</p>
+                    <button className="cart-button" onClick={() => window.location.href = '/dashboard'}>
+                        Return to Shopping
+                    </button>
+                </div>
+            </div>
+
+        )
+
+    }
 
     return (
         <div className="order-history">
