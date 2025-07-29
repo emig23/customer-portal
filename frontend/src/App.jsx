@@ -8,6 +8,7 @@ import { CartProvider } from './context/CartContext';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Addresses from './pages/Addresses';
+import OrderHistory from './pages/OrderHistory';
 
 // styling
 import './styling/Homepage.css';
@@ -24,7 +25,6 @@ function Homepage() {
         <a href="/login"><button className='homepage-button'>Login</button></a>
         <a href="/register"><button className='homepage-button'>Register</button></a>
         <a href="/dashboard"><button className='homepage-button'>Continue as Guest</button></a>
-
       </div>
     </div>
   );
@@ -43,6 +43,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/addresses" element={<Addresses />} />
+          <Route path="/orders" element={<OrderHistory />} />
         </Routes>
       </Router>
     </CartProvider>
