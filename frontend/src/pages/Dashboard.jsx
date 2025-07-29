@@ -26,6 +26,7 @@ function Dashboard() {
             <h1 className="dashboard-header">DASHBOARD</h1>
             
             <div className="nav-container">
+                <button onClick={() => navigate('/orders')} className='nav-button'>Order History</button>
                 <button onClick={() => navigate('/addresses')} className="nav-button">Addresses</button>
                 <button onClick={() => navigate('/cart')} className="nav-button">Cart</button>
                 <button onClick={handleLogout} className="nav-button logout">Logout</button>

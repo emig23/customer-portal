@@ -6,9 +6,6 @@ from werkzeug.security import generate_password_hash, check_password_hash
 app = Flask(__name__)
 CORS(app)
 
-
-
-
 @app.route("/products",methods=['GET'])
 def get_products():
     conn = sqlite3.connect("products.db")
@@ -138,33 +135,115 @@ def checkout():
     data = request.get_json()
     user_id = data.get("user_id")
     address_id = data.get("address_id")
-    cart = data.get("cart", [])
+    cart = data.get("cart")
     delivery_type = data.get("delivery_type")
     discount_code = data.get("discount_code")
-    discount_amount = data.get("discount_amount", 0)
+    discount_amount = data.get("discount_amount")
     subtotal = data.get("subtotal")
     tax = data.get("tax")
     delivery_cost = data.get("delivery_cost")
     total = data.get("total")
-    if not all([user_id, address_id, cart, delivery_type, subtotal, tax, delivery_cost, total]):
-        return jsonify({"error": "Missing order data"}), 400
+
+    missing_fields = []
+    for field_name, value in [
+        ("user_id", user_id),
+        ("address_id", address_id),
+        ("cart", cart),
+        ("delivery_type", delivery_type),
+        ("subtotal", subtotal),
+        ("tax", tax),
+        ("delivery_cost", delivery_cost),
+        ("total", total)
+    ]:
+        if value in [None, "", []]:
+            missing_fields.append(field_name)
+
+    if missing_fields:
+        return jsonify({"error": f"Missing fields: {', '.join(missing_fields)}"}), 400
+
+    try:
+        conn = sqlite3.connect("products.db")
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO orders (user_id, address_id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (user_id, address_id, delivery_type, discount_code, discount_amount or 0, subtotal, tax, delivery_cost, total))
+        order_id = cursor.lastrowid
+
+        for item in cart:
+            cursor.execute("""
+                INSERT INTO order_items (order_id, product_id, quantity, price)
+                VALUES (?, ?, ?, ?)
+            """, (order_id, item.get("id"), item.get("quantity"), item.get("price")))
+            cursor.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (item.get("quantity"), item.get("id")))
+
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Order placed", "order_id": order_id}), 201
+
+    except Exception as e:
+        print("Checkout error:", e)
+        return jsonify({"error": "Server error during checkout"}), 500
+
+
+@app.route("/orders", methods=["POST"])
+def get_orders():
+    data = request.get_json()
+
+    print("Incoming request to /orders with data:", data) #DELETE
+
+    user_id = data.get("user_id")
+    if not user_id:
+        print("user_id not provided") #DELETE
+        return jsonify({"error": "user_id required"}), 400
+
     conn = sqlite3.connect("products.db")
     cursor = conn.cursor()
-    # Insert order
     cursor.execute("""
-        INSERT INTO orders (user_id, address_id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """, (user_id, address_id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total))
-    order_id = cursor.lastrowid
-    # Insert order items and reduce stock
-    for item in cart:
-        cursor.execute("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)",
-                       (order_id, item["id"], item["quantity"], item["price"]))
-        # Reduce stock
-        cursor.execute("UPDATE products SET stock = stock - ? WHERE id = ?", (item["quantity"], item["id"]))
-    conn.commit()
+        SELECT id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total
+        FROM orders WHERE user_id = ?
+        ORDER BY id DESC
+    """, (user_id,))
+    rows = cursor.fetchall()
     conn.close()
-    return jsonify({"message": "Order placed", "order_id": order_id}), 201
+
+    print(f"Fetched {len(rows)} orders for user_id {user_id}") #DELETE
+
+    orders = [
+        {
+            "id": row[0],
+            "delivery_type": row[1],
+            "discount_code": row[2],
+            "discount_amount": row[3],
+            "subtotal": row[4],
+            "tax": row[5],
+            "delivery_cost": row[6],
+            "total": row[7]
+        }
+        for row in rows
+    ]
+    return jsonify(orders)
+
+@app.route("/delete_order", methods=["POST"])
+def delete_order():
+    data = request.get_json()
+    order_id = data.get("order_id")
+
+    if not order_id:
+        return jsonify({"error": "Missing order_id"}), 400
+
+    try:
+        conn = sqlite3.connect("products.db")
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM orders WHERE id = ?", (order_id,))
+        conn.commit()
+        conn.close()
+        return jsonify({"message": "Order deleted"}), 200
+    except Exception as e:
+        print("Delete error:", e)
+        return jsonify({"error": "Server error during deletion"}), 500
+
 
 @app.route('/images/<path:filename>')
 def serve_image(filename):
