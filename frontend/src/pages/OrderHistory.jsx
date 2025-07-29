@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import '../styling/OrderHistory.css';
 
 function OrderHistory() {
     const [orders, setOrders] = useState([]);
@@ -81,10 +82,15 @@ function OrderHistory() {
 
     return (
         <div className="order-history">
+
+            <button className="back-btn-orderHistory" onClick={() => window.location.href = '/dashboard'}>
+                ← Back to Dashboard
+            </button>
+
             <h2>Your Order History</h2>
             {orders.map(order => (
                 <div key={order.id} className="order-summary">
-                    <h3>Order #{order.id}</h3>
+                    <h3>Order Summary</h3>
                     <ul>
                         <li>Delivery Type: {order.delivery_type}</li>
                         <li>Subtotal: ${order.subtotal.toFixed(2)}</li>
