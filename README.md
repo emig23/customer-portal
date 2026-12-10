@@ -99,3 +99,9 @@ Once both frontend and backend are running:
 Open your browser and visit: [http://localhost:5173](http://localhost:5173)
 
 Make sure both terminals (frontend and backend) are running simultaneously.
+
+---
+ 
+## Credits
+ 
+Design approach based on unslop by Damir Sokolovsky (@heydamir), https://github.com/heydamir/unslop, licensed CC BY 4.0.
