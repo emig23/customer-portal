@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { API_BASE_URL } from '../api';
+import SiteHeader from '../components/SiteHeader';
 
 import '../styling/Addresses.css';
 
@@ -16,14 +19,14 @@ function Addresses() {
   useEffect(() => {
     async function fetchAddresses() {
       if (!user) return;
-      const userIdRes = await fetch('http://localhost:8000/get_user_id', {
+      const userIdRes = await fetch(`${API_BASE_URL}/get_user_id`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: user })
       });
       const userIdData = await userIdRes.json();
       if (!userIdRes.ok || !userIdData.user_id) return;
-      const addrRes = await fetch('http://localhost:8000/get_addresses', {
+      const addrRes = await fetch(`${API_BASE_URL}/get_addresses`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userIdData.user_id })
@@ -41,20 +44,28 @@ function Addresses() {
     setError('');
     setSuccess('');
     if (!address1 || !city || !state || !zip) {
-      setError('Please fill in all required fields.');
+      setError('Fill in street, city, state and zip code');
       return;
     }
-    const userIdRes = await fetch('http://localhost:8000/get_user_id', {
+    try {
+      await saveAddress();
+    } catch {
+      setError('Could not reach the server. Please try again.');
+    }
+  };
+
+  const saveAddress = async () => {
+    const userIdRes = await fetch(`${API_BASE_URL}/get_user_id`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: user })
     });
     const userIdData = await userIdRes.json();
     if (!userIdRes.ok || !userIdData.user_id) {
-      setError('Could not get user ID.');
+      setError('Could not get user ID');
       return;
     }
-    const addrRes = await fetch('http://localhost:8000/add_address', {
+    const addrRes = await fetch(`${API_BASE_URL}/add_address`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -67,30 +78,39 @@ function Addresses() {
       })
     });
     if (!addrRes.ok) {
-      setError('Could not add address.');
+      setError('Could not add address');
       return;
     }
-    setSuccess('Address added!');
+    setSuccess('Address saved');
     setAddress1(''); setAddress2(''); setCity(''); setState(''); setZip('');
   };
 
   const handleDeleteAddress = async (id) => {
+    setError('');
+    setSuccess('');
     if(addresses.length <= 1) {
-      setError("You must keep at least one address.");
+      setError("Keep at least one address for checkout");
       return;
     }
 
-    const res = await fetch('http://localhost:8000/delete_address', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ address_id: id }),
-    });
+    let res;
+    try {
+      res = await fetch(`${API_BASE_URL}/delete_address`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address_id: id }),
+      });
+    } catch {
+      setError("Could not reach the server. Please try again.");
+      return;
+    }
 
     if(!res.ok) {
-      setError("Failed to delete address.");
+      setError("Could not delete this address");
       return;
     }
 
+    setAddresses((prev) => prev.filter((addr) => addr.id !== id));
     setSuccess("Address deleted");
   }
 
@@ -100,70 +120,120 @@ function Addresses() {
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
 
-  return (
-    <div className="address-page-container">
-
-      <h2 className="address-header">Shipping Addresses</h2>
-
-      <button className='back-btn-addresses' onClick={() => window.location.href = '/dashboard'}>
-        ← Back to Dashboard
-      </button>
-
-      <div className="address-list">
-        {addresses.map((addr) => (
-          <div key={addr.id} className="address-card">
-            <p>
-              {addr.address_line1}, {addr.address_line2 && `${addr.address_line2}, `}
-              {addr.city}, {addr.state} {addr.zip}
-            </p>
-            <button
-              className="delete-btn"
-              onClick={() => handleDeleteAddress(addr.id)}
-              disabled={addresses.length <= 1}
-            >
-              Delete
-            </button>
+  if (!user) {
+    return (
+      <div>
+        <SiteHeader />
+        <main className="page page-narrow">
+          <div className="page-header">
+            <h1 className="page-title">Addresses</h1>
           </div>
-        ))}
+          <p className="notice">
+            <Link to="/login">Log in</Link> or <Link to="/register">create an account</Link> to save delivery addresses.
+          </p>
+        </main>
       </div>
+    );
+  }
 
-      <form className="address-form" onSubmit={handleAddAddress}>
+  return (
+    <div>
+      <SiteHeader />
 
-        <h3 className="address-subheader">Add New Address</h3>
+      <main className="page">
+        <div className="page-header">
+          <h1 className="page-title">Addresses</h1>
+          {addresses.length > 0 && <span className="meta">{addresses.length} saved</span>}
+        </div>
 
-        <input
-          type="text"
-          placeholder="Address"
-          value={address1}
-          onChange={(e) => setAddress1(capitalizeWords(e.target.value))}
-          required
-        />
+        <div className="address-layout">
+          <div className="address-list">
+            {addresses.map((addr) => (
+              <div key={addr.id} className="address-card card">
+                <div className="address-text">
+                  <span className="address-line">
+                    {addr.address_line1}{addr.address_line2 && `, ${addr.address_line2}`}
+                  </span>
+                  <span className="address-detail">{addr.city}, {addr.state} {addr.zip}</span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => handleDeleteAddress(addr.id)}
+                  disabled={addresses.length <= 1}
+                  aria-label={`Delete ${addr.address_line1}`}
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+            {addresses.length === 1 && (
+              <p className="meta address-hint">Keep at least one address for checkout</p>
+            )}
+          </div>
 
-        <input
-          type="text"
-          placeholder="City"
-          value={city}
-          onChange={(e) => setCity(capitalizeWords(e.target.value))}
-          required
-        />
-        <input
-          type="text"
-          placeholder="State"
-          value={state}
-          onChange={(e) => setState(capitalizeWords(e.target.value))}
-          required
-        />
-        <input
-          type="text"
-          placeholder="Zip Code"
-          value={zip}
-          onChange={(e) => setZip(e.target.value)}
-          required
-        />
-        <button type="submit">Add Address</button>
-        {error && <div className="error-msg">{error}</div>}
-        {success && <div className="success-msg">{success}</div>}
-      </form>
+          <form className="address-form card" onSubmit={handleAddAddress}>
+            <h2 className="section-title">Add an address</h2>
+
+            <div className="field-group">
+              <label htmlFor="address-street" className="field-label">Street address</label>
+              <input
+                id="address-street"
+                type="text"
+                className="field"
+                autoComplete="address-line1"
+                value={address1}
+                onChange={(e) => setAddress1(capitalizeWords(e.target.value))}
+                required
+              />
+            </div>
+            <div className="field-group">
+              <label htmlFor="address-city" className="field-label">City</label>
+              <input
+                id="address-city"
+                type="text"
+                className="field"
+                autoComplete="address-level2"
+                value={city}
+                onChange={(e) => setCity(capitalizeWords(e.target.value))}
+                required
+              />
+            </div>
+            <div className="address-row">
+              <div className="field-group">
+                <label htmlFor="address-state" className="field-label">State</label>
+                <input
+                  id="address-state"
+                  type="text"
+                  className="field"
+                  autoComplete="address-level1"
+                  placeholder="TX"
+                  maxLength={2}
+                  value={state}
+                  onChange={(e) => setState(e.target.value.toUpperCase())}
+                  required
+                />
+              </div>
+              <div className="field-group">
+                <label htmlFor="address-zip" className="field-label">Zip code</label>
+                <input
+                  id="address-zip"
+                  type="text"
+                  inputMode="numeric"
+                  className="field"
+                  autoComplete="postal-code"
+                  value={zip}
+                  onChange={(e) => setZip(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            {success && <p className="form-success" role="status">{success}</p>}
+            <button type="submit" className="btn btn-primary">Save address</button>
+          </form>
+        </div>
+      </main>
     </div>
   );
 

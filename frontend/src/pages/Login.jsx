@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../api';
 
 // styling
 import '../styling/LoginPage.css';
@@ -14,7 +15,7 @@ function Login() {
         e.preventDefault();
         setError('');
         try {
-            const res = await fetch('http://localhost:8000/login', {
+            const res = await fetch(`${API_BASE_URL}/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
@@ -27,42 +28,55 @@ function Login() {
             } else {
                 setError(data.error || 'Login failed');
             }
-        } catch (err) {
-            setError('Network error');
+        } catch {
+            setError('Could not reach the server. Check that it is running.');
         }
     };
 
     return (
-    <div className="login-container">
+    <div className="auth-page">
+      <header className="auth-header">
+        <Link to="/" className="site-logo">Grocery Customer Portal</Link>
+      </header>
 
-      <button className='back-btn-login' onClick={() => window.location.href = '/'}>
-        ← Back to Home Page
-      </button>
+      <main className="auth-main">
+        <div className="auth-card card">
+          <h1 className="page-title">Log in</h1>
 
-      <h2 className="login-title">Login</h2>
-      <form className="login-form" onSubmit={handleLogin}>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          required
-          className="login-input"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          className="login-input"
-        />
-        <button type="submit" className="login-button">Login</button>
-        {error && <div className="login-error">{error}</div>}
-        <p className="login-text">
-          Don't have an account? <a href="/register">Register here</a>
+          <form className="auth-form" onSubmit={handleLogin}>
+            <div className="field-group">
+              <label htmlFor="login-username" className="field-label">Username</label>
+              <input
+                id="login-username"
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                className="field"
+              />
+            </div>
+            <div className="field-group">
+              <label htmlFor="login-password" className="field-label">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="field"
+              />
+            </div>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button type="submit" className="btn btn-primary btn-large btn-full">Log in</button>
+          </form>
+        </div>
+
+        <p className="auth-switch">
+          New here? <Link to="/register">Create an account</Link> or <Link to="/dashboard">browse as a guest</Link>
         </p>
-      </form>
+      </main>
     </div>
   );
 

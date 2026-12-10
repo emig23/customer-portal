@@ -1,6 +1,9 @@
 import React, { useContext } from 'react';
 import { CartContext } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
+import { getImageSrc } from '../api';
+import SiteHeader from '../components/SiteHeader';
+import Icon from '../components/Icon';
 
 import '../styling/Cart.css';
 
@@ -17,67 +20,89 @@ function Cart() {
   }
 
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-  const getImageSrc = (url) => {
-    if (!url || !url.trim()) {
-      return 'https://via.placeholder.com/140?text=No+Image';
-    }
-    if (url.startsWith('http')) {
-      return url;
-    }
-    if (url.includes('/images/')) {
-      const cleanUrl = url.startsWith('/') ? url.substring(1) : url;
-      return `http://localhost:8000/${cleanUrl}`;
-    }
-    return `http://localhost:8000/images/${url}`;
-  };
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="cart-container">
+    <div>
+      <SiteHeader />
 
-      <button className='back-btn-cart' onClick={() => window.location.href = '/dashboard'}>
-        ← Back to Dashboard
-      </button>
+      <main className="page">
+        <button type="button" className="btn btn-quiet back-link" onClick={handleBackToShop}>
+          <Icon name="arrowLeft" />
+          Continue shopping
+        </button>
 
-      <h2 className="cart-title">Your Cart</h2>
-      {cart.length === 0 ? (
-        <div className="cart-empty">
-          <p>Your cart is empty.</p>
-          <button className="cart-button" onClick={handleBackToShop}>Return to Shopping</button>
+        <div className="page-header">
+          <h1 className="page-title">Your cart</h1>
+          {cart.length > 0 && <span className="meta">{itemCount} {itemCount === 1 ? 'item' : 'items'}</span>}
         </div>
-      ) : (
-        <div className="cart-content">
-          <ul className="cart-list">
-            {cart.map((item) => (
-              <li key={item.id} className="cart-item">
-                <img
-                  src={getImageSrc(item.image_url)}
-                  alt={item.name}
-                  className="cart-item-image"
-                />
-                <div className="cart-item-details">
-                  <strong>{item.name}</strong> - ${item.price.toFixed(2)}
-                  <input
-                    type="number"
-                    min={1}
-                    value={item.quantity}
-                    onChange={e => updateQuantity(item.id, parseInt(e.target.value) || 1)}
-                    className="cart-quantity-input"
-                  />
-                  <button onClick={() => removeFromCart(item.id)} className="cart-remove-button">
-                    Remove
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <h3 className="cart-total">Total: ${total.toFixed(2)}</h3>
-          <div className="cart-actions">
-            <button onClick={handleCheckout} className="cart-button">Checkout</button>
-            <button onClick={clearCart} className="cart-button clear">Clear Cart</button>
+
+        {cart.length === 0 ? (
+          <div className="card empty-state">
+            <p>Your cart is empty</p>
+            <button type="button" className="btn btn-primary" onClick={handleBackToShop}>Browse products</button>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="cart-layout">
+            <ul className="cart-list card">
+              {cart.map((item) => (
+                <li key={item.id} className="cart-item">
+                  <div className="cart-item-image">
+                    <img src={getImageSrc(item.image_url)} alt="" />
+                  </div>
+
+                  <div className="cart-item-info">
+                    <span className="cart-item-name">{item.name}</span>
+                    <span className="meta">${item.price.toFixed(2)} each</span>
+                  </div>
+
+                  <div className="cart-stepper">
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-icon"
+                      aria-label={`Decrease ${item.name} quantity`}
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      disabled={item.quantity <= 1}
+                    >
+                      <Icon name="minus" />
+                    </button>
+                    <span className="cart-quantity" aria-label={`${item.name} quantity`}>{item.quantity}</span>
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-icon"
+                      aria-label={`Increase ${item.name} quantity`}
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                    >
+                      <Icon name="plus" />
+                    </button>
+                  </div>
+
+                  <span className="price cart-line-total">${(item.price * item.quantity).toFixed(2)}</span>
+
+                  <button
+                    type="button"
+                    className="btn btn-quiet btn-icon cart-remove"
+                    aria-label={`Remove ${item.name}`}
+                    onClick={() => removeFromCart(item.id)}
+                  >
+                    <Icon name="trash" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <aside className="cart-summary card">
+              <h2 className="section-title">Summary</h2>
+              <div className="receipt-lines">
+                <div className="receipt-line receipt-total"><span>Subtotal</span><span>${total.toFixed(2)}</span></div>
+              </div>
+              <p className="cart-summary-note">Tax and delivery are added at checkout</p>
+              <button type="button" onClick={handleCheckout} className="btn btn-primary btn-large btn-full">Checkout</button>
+              <button type="button" onClick={clearCart} className="btn btn-quiet btn-full">Clear cart</button>
+            </aside>
+          </div>
+        )}
+      </main>
     </div>
   );
 

@@ -1,97 +1,65 @@
-/* Reset & Layout */
-body {
-  margin: 0;
-  padding: 0;
-  background: linear-gradient(120deg, #f0f4f8, #e6f2ff);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.login-container {
-  height: 100vh;
+.auth-page {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+}
+
+.auth-header {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-16) var(--space-32);
+  min-height: 64px;
+  display: flex;
   align-items: center;
 }
 
-.login-title {
-  margin-bottom: 1rem;
-  color: #66c77a;
-  font-size: 2rem;
+.auth-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-48) var(--space-16) var(--space-96);
 }
 
-.login-form {
-  max-width: 400px;
+.auth-card {
   width: 100%;
-  padding: 2rem;
-  background-color: white;
-  border: 2px solid #66c77a;
-  border-radius: 10px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  max-width: 420px;
+  padding: var(--space-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
 }
 
-.login-input {
-  display: block;
-  width: 100%;
-  margin-bottom: 1rem;
-  padding: 0.75rem;
-  font-size: 1rem;
-  border-radius: 6px;
-  border: 1px solid #ccc;
-  box-sizing: border-box;
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
 }
 
-.login-button {
-  width: 100%;
-  padding: 0.75rem;
-  font-size: 1rem;
-  border-radius: 6px;
-  border: 2px solid #4CAF50;
-  background-color: #4CAF50;
-  color: white;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+.auth-form .btn-full {
+  margin-top: var(--space-8);
 }
 
-.login-button:hover {
-  background-color: #45a049;
-}
-
-.login-error {
-  color: red;
-  margin-bottom: 1rem;
-}
-
-.login-text {
+.auth-switch {
+  margin: 0;
   text-align: center;
-  font-size: 0.95rem;
-  color: #555;
+  font-size: var(--text-small);
+  line-height: 20px;
+  color: var(--color-text-secondary);
 }
 
-.login-text a {
-  color: #66c77a;
-  text-decoration: none;
-  font-weight: 500;
-}
+@media (max-width: 640px) {
+  .auth-header {
+    padding: var(--space-12) var(--space-16);
+  }
 
-.login-text a:hover {
-  text-decoration: underline;
-}
+  .auth-main {
+    padding-top: var(--space-24);
+  }
 
-.back-btn-login {
-  padding: 0.5rem 1rem;
-  background-color: #66c77a;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  position: fixed;
-  top: 20px;
-  left: 20px;
-}
-
-.back-btn-login:hover {
-  background-color: #5fe67a;
+  .auth-card {
+    padding: var(--space-24);
+  }
 }

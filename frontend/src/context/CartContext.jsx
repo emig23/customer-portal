@@ -1,5 +1,7 @@
 import React, { createContext, useState, useEffect } from 'react';
 
+// Shared with CartProvider below; only affects hot reload in development.
+// eslint-disable-next-line react-refresh/only-export-components
 export const CartContext = createContext();
 
 function getUser() {

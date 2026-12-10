@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../api';
 
 // styling
+import '../styling/LoginPage.css';
 import '../styling/Register.css';
 
 function Register() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [address1, setAddress1] = useState('');
-    const [address2, setAddress2] = useState('');
     const [city, setCity] = useState('');
     const [state, setState] = useState('');
     const [zip, setZip] = useState('');
@@ -22,7 +23,7 @@ function Register() {
         setSuccess('');
         try {
             // Register user
-            const res = await fetch('http://localhost:8000/signup', {
+            const res = await fetch(`${API_BASE_URL}/signup`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, password })
@@ -30,51 +31,51 @@ function Register() {
             const data = await res.json();
             if (res.ok) {
                 // Get user id (fetch from backend)
-                const userRes = await fetch('http://localhost:8000/login', {
+                const userRes = await fetch(`${API_BASE_URL}/login`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
                 if (!userRes.ok) {
-                    setError('Could not retrieve user ID after registration.');
+                    setError('Could not retrieve user ID after registration');
                     return;
                 }
                 // Get user_id from backend (simulate by fetching user_id)
                 // For now, backend does not return user_id, so fetch it manually
-                const userIdRes = await fetch('http://localhost:8000/get_user_id', {
+                const userIdRes = await fetch(`${API_BASE_URL}/get_user_id`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username })
                 });
                 const userIdData = await userIdRes.json();
                 if (!userIdRes.ok || !userIdData.user_id) {
-                    setError('Could not retrieve user ID.');
+                    setError('Could not retrieve user ID');
                     return;
                 }
                 // Add address
-                const addrRes = await fetch('http://localhost:8000/add_address', {
+                const addrRes = await fetch(`${API_BASE_URL}/add_address`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         user_id: userIdData.user_id,
                         address_line1: address1,
-                        address_line2: address2,
+                        address_line2: '',
                         city,
                         state,
                         zip
                     })
                 });
                 if (!addrRes.ok) {
-                    setError('User created, but address could not be saved.');
+                    setError('Account created, but the address could not be saved');
                     return;
                 }
-                setSuccess('Registered! Now login.');
+                setSuccess('Account created. Taking you to log in.');
                 setTimeout(() => navigate('/login'), 1200);
             } else {
                 setError(data.error || 'Registration failed');
             }
-        } catch (err) {
-            setError('Network error');
+        } catch {
+            setError('Could not reach the server. Check that it is running.');
         }
     };
 
@@ -85,24 +86,57 @@ function Register() {
       .join(" ");
 
     return (
-    <div className="register-container">
+    <div className="auth-page">
+      <header className="auth-header">
+        <Link to="/" className="site-logo">Grocery Customer Portal</Link>
+      </header>
 
-    <button className='back-btn-register' onClick={() => window.location.href = '/'}>
-        ← Back to Home Page
-    </button>
+      <main className="auth-main">
+        <div className="auth-card card">
+          <h1 className="page-title">Create an account</h1>
 
-      <h2 className="register-title">Register</h2>
-      <form className="register-form" onSubmit={handleRegister}>
-        <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} required className="register-input" />
-        <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} required className="register-input" />
-        <input type="text" placeholder="Address Line" value={address1} onChange={e => setAddress1(capitalizeWords(e.target.value))} required className="register-input" />
-        <input type="text" placeholder="City" value={city} onChange={e => setCity(capitalizeWords(e.target.value))} required className="register-input" />
-        <input type="text" placeholder="State" value={state} onChange={e => setState(capitalizeWords(e.target.value))} required className="register-input" />
-        <input type="text" placeholder="Zip Code" value={zip} onChange={e => setZip(e.target.value)} required className="register-input" />
-        <button type="submit" className="register-button">Register</button>
-        {error && <div className="register-error">{error}</div>}
-        {success && <div className="register-success">{success}</div>}
-      </form>
+          <form className="auth-form" onSubmit={handleRegister}>
+            <div className="field-group">
+              <label htmlFor="register-username" className="field-label">Username</label>
+              <input id="register-username" type="text" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} required className="field" />
+            </div>
+            <div className="field-group">
+              <label htmlFor="register-password" className="field-label">Password</label>
+              <input id="register-password" type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required className="field" />
+            </div>
+
+            <fieldset className="register-address">
+              <legend className="register-legend">Delivery address</legend>
+              <div className="field-group">
+                <label htmlFor="register-street" className="field-label">Street address</label>
+                <input id="register-street" type="text" autoComplete="address-line1" value={address1} onChange={e => setAddress1(capitalizeWords(e.target.value))} required className="field" />
+              </div>
+              <div className="field-group">
+                <label htmlFor="register-city" className="field-label">City</label>
+                <input id="register-city" type="text" autoComplete="address-level2" value={city} onChange={e => setCity(capitalizeWords(e.target.value))} required className="field" />
+              </div>
+              <div className="register-row">
+                <div className="field-group">
+                  <label htmlFor="register-state" className="field-label">State</label>
+                  <input id="register-state" type="text" autoComplete="address-level1" placeholder="TX" maxLength={2} value={state} onChange={e => setState(e.target.value.toUpperCase())} required className="field" />
+                </div>
+                <div className="field-group">
+                  <label htmlFor="register-zip" className="field-label">Zip code</label>
+                  <input id="register-zip" type="text" inputMode="numeric" autoComplete="postal-code" value={zip} onChange={e => setZip(e.target.value)} required className="field" />
+                </div>
+              </div>
+            </fieldset>
+
+            {error && <p className="form-error" role="alert">{error}</p>}
+            {success && <p className="form-success" role="status">{success}</p>}
+            <button type="submit" className="btn btn-primary btn-large btn-full">Create account</button>
+          </form>
+        </div>
+
+        <p className="auth-switch">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </main>
     </div>
   );
 

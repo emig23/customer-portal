@@ -1,14 +1,17 @@
+import os
 from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "products.db")
 
 app = Flask(__name__)
 CORS(app)
 
 @app.route("/products",methods=['GET'])
 def get_products():
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT id, name, price, stock, image_url FROM products")
     rows = cursor.fetchall()
@@ -31,7 +34,7 @@ def signup():
 
     hashed_password = generate_password_hash(password)
     try:
-        conn = sqlite3.connect("products.db")
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, hashed_password))
         conn.commit()
@@ -48,7 +51,7 @@ def login():
     if not username or not password:
         return jsonify({"error": "Username and password required"}), 400
 
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT password FROM users WHERE username = ?", (username,))
     row = cursor.fetchone()
@@ -70,7 +73,7 @@ def add_address():
     zip_code = data.get("zip")
     if not all([user_id, address_line1, city, state, zip_code]):
         return jsonify({"error": "All address fields required"}), 400
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("INSERT INTO addresses (user_id, address_line1, address_line2, city, state, zip) VALUES (?, ?, ?, ?, ?, ?)",
                    (user_id, address_line1, address_line2, city, state, zip_code))
@@ -84,7 +87,7 @@ def get_addresses():
     user_id = data.get("user_id")
     if not user_id:
         return jsonify({"error": "user_id required"}), 400
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT id, address_line1, address_line2, city, state, zip FROM addresses WHERE user_id = ?", (user_id,))
     rows = cursor.fetchall()
@@ -104,7 +107,7 @@ def delete_address():
         return jsonify({'error': 'Address ID is required'}), 400
 
     try:
-        conn = sqlite3.connect('products.db')
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
         cursor.execute("DELETE FROM addresses WHERE id = ?", (address_id,))
         conn.commit()
@@ -120,7 +123,7 @@ def get_user_id():
     username = data.get("username")
     if not username:
         return jsonify({"error": "username required"}), 400
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
     row = cursor.fetchone()
@@ -162,7 +165,7 @@ def checkout():
         return jsonify({"error": f"Missing fields: {', '.join(missing_fields)}"}), 400
 
     try:
-        conn = sqlite3.connect("products.db")
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
 
         cursor.execute("""
@@ -191,27 +194,32 @@ def checkout():
 def get_orders():
     data = request.get_json()
 
-    print("Incoming request to /orders with data:", data) #DELETE
-
     user_id = data.get("user_id")
     if not user_id:
-        print("user_id not provided") #DELETE
         return jsonify({"error": "user_id required"}), 400
 
-    conn = sqlite3.connect("products.db")
+    conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total
+        SELECT id, delivery_type, discount_code, discount_amount, subtotal, tax, delivery_cost, total, created_at
         FROM orders WHERE user_id = ?
         ORDER BY id DESC
     """, (user_id,))
     rows = cursor.fetchall()
-    conn.close()
 
-    print(f"Fetched {len(rows)} orders for user_id {user_id}") #DELETE
-
-    orders = [
-        {
+    orders = []
+    for row in rows:
+        cursor.execute("""
+            SELECT products.name, order_items.quantity, order_items.price
+            FROM order_items
+            LEFT JOIN products ON products.id = order_items.product_id
+            WHERE order_items.order_id = ?
+        """, (row[0],))
+        items = [
+            {"name": item[0] or "Removed product", "quantity": item[1], "price": item[2]}
+            for item in cursor.fetchall()
+        ]
+        orders.append({
             "id": row[0],
             "delivery_type": row[1],
             "discount_code": row[2],
@@ -219,10 +227,12 @@ def get_orders():
             "subtotal": row[4],
             "tax": row[5],
             "delivery_cost": row[6],
-            "total": row[7]
-        }
-        for row in rows
-    ]
+            "total": row[7],
+            "created_at": row[8],
+            "items": items
+        })
+
+    conn.close()
     return jsonify(orders)
 
 @app.route("/delete_order", methods=["POST"])
@@ -234,8 +244,9 @@ def delete_order():
         return jsonify({"error": "Missing order_id"}), 400
 
     try:
-        conn = sqlite3.connect("products.db")
+        conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
+        cursor.execute("DELETE FROM order_items WHERE order_id = ?", (order_id,))
         cursor.execute("DELETE FROM orders WHERE id = ?", (order_id,))
         conn.commit()
         conn.close()
